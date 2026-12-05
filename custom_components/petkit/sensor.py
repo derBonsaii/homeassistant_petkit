@@ -12,10 +12,12 @@ from pypetkitapi import (
     D4H,
     D4S,
     D4SH,
+    DEVICES_FEEDER,
     DEVICES_LITTER_BOX,
-    FEEDER_WITH_CAMERA,
+    FOUNTAIN_WITH_CAMERA,
     K2,
     K3,
+    LITTER_NO_CAMERA,
     LITTER_WITH_CAMERA,
     T3,
     T4,
@@ -50,10 +52,23 @@ from homeassistant.const import (
     UnitOfTime,
     UnitOfVolume,
 )
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
-from .const import BATTERY_LEVEL_MAP, DEVICE_STATUS_MAP, DOMAIN, LOGGER, NO_ERROR
+from .const import (
+    DEVICE_STATUS_MAP,
+    DEVICE_STATUS_OPTIONS,
+    DOMAIN,
+    LOGGER,
+    NO_ERROR,
+    POWER_MAP,
+    POWER_OPTIONS,
+)
 from .entity import PetKitDescSensorBase, PetkitEntity
 from .utils import (
+    count_drink_events,
+    get_last_drink_attributes,
+    get_last_drink_pet,
+    get_raw_drink_data,
     get_raw_feed_plan_from_schedule,
     get_raw_schedule,
     map_litter_event,
@@ -122,7 +137,9 @@ COMMON_ENTITIES = [
         key="Device status",
         translation_key="device_status",
         entity_category=EntityCategory.DIAGNOSTIC,
-        value=lambda device: DEVICE_STATUS_MAP.get(device.state.pim, "Unknown Status"),
+        device_class=SensorDeviceClass.ENUM,
+        options=DEVICE_STATUS_OPTIONS,
+        value=lambda device: DEVICE_STATUS_MAP.get(device.state.pim, "unknown"),
     ),
     PetKitSensorDesc(
         key="Rssi",
@@ -158,13 +175,6 @@ COMMON_ENTITIES = [
             ).days,
         ),
     ),
-    PetKitSensorDesc(
-        key="Device ID",
-        translation_key="device_id",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value=lambda device: device.device_nfo.device_id,
-        only_for_types=[*LITTER_WITH_CAMERA, *FEEDER_WITH_CAMERA],
-    ),
 ]
 
 SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
@@ -178,14 +188,27 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             value=lambda device: device.state.desiccant_left_days,
         ),
         PetKitSensorDesc(
+            key="Power type",
+            translation_key="power_type",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            device_class=SensorDeviceClass.ENUM,
+            options=POWER_OPTIONS,
+            value=lambda device: (
+                POWER_MAP.get(device.state.battery_status, "unknown")
+            ),
+        ),
+        PetKitSensorDesc(
             key="Battery level",
             translation_key="battery_level",
             entity_category=EntityCategory.DIAGNOSTIC,
+            device_class=SensorDeviceClass.BATTERY,
+            native_unit_of_measurement=PERCENTAGE,
             value=lambda device: (
-                BATTERY_LEVEL_MAP.get(device.state.battery_status, "Unknown")
-                if device.state.pim == 2
-                else "Not in use"
+                device.state.battery_power * 25
+                if device.state.pim == 2 and device.state.battery_power is not None
+                else None
             ),
+            force_add=DEVICES_FEEDER,
         ),
         PetKitSensorDesc(
             key="Times dispensed",
@@ -450,7 +473,7 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
                 if device.device_stats.statistic_info
                 else None
             ),
-            force_add=[T3, T4],
+            force_add=LITTER_NO_CAMERA,
             restore_state=True,
         ),
         PetKitSensorDesc(
@@ -611,13 +634,27 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
         PetKitSensorDesc(
             key="Drink times",
             translation_key="drink_times",
-            entity_category=EntityCategory.DIAGNOSTIC,
             state_class=SensorStateClass.TOTAL,
-            value=lambda device: (
-                len(device.device_records)
-                if isinstance(device.device_records, list)
-                else None
-            ),
+            value=lambda device: count_drink_events(device),
+            force_add=FOUNTAIN_WITH_CAMERA,
+        ),
+        PetKitSensorDesc(
+            key="Last drink pet",
+            translation_key="last_drink_pet",
+            value=lambda device: get_last_drink_pet(device),
+            attributes=lambda device: get_last_drink_attributes(device),
+            restore_state=True,
+            only_for_types=FOUNTAIN_WITH_CAMERA,
+            force_add=FOUNTAIN_WITH_CAMERA,
+        ),
+        PetKitSensorDesc(
+            key="RAW drink data",
+            translation_key="raw_drink_data",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value=lambda device: count_drink_events(device),
+            attributes=lambda device: get_raw_drink_data(device),
+            only_for_types=FOUNTAIN_WITH_CAMERA,
+            force_add=FOUNTAIN_WITH_CAMERA,
         ),
         PetKitSensorDesc(
             key="Battery",
@@ -666,7 +703,24 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             state_class=SensorStateClass.MEASUREMENT,
             device_class=SensorDeviceClass.TEMPERATURE,
             native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-            value=lambda device: round(device.state.heat_real_temp / 10, 1),
+            value=lambda device: (
+                None
+                if device.state.heat_install == 0
+                else round(device.state.heat_real_temp / 10, 1)
+            ),
+            only_for_types=[W7H],
+        ),
+        PetKitSensorDesc(
+            key="Clean water tank state",
+            translation_key="clean_water_tank_state",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            device_class=SensorDeviceClass.ENUM,
+            options=["normal", "empty", "low", "unknown"],
+            value=lambda device: {
+                0: "normal",
+                2: "empty",
+                3: "low",
+            }.get(device.state.cwt_state, "unknown"),
             only_for_types=[W7H],
         ),
         PetKitSensorDesc(
@@ -687,7 +741,9 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             translation_key="next_flush_time",
             device_class=SensorDeviceClass.TIMESTAMP,
             value=lambda device: (
-                datetime.strptime(device.next_flush_time, "%Y/%m/%d %H:%M")
+                datetime.strptime(device.next_flush_time, "%Y/%m/%d %H:%M").replace(
+                    tzinfo=UTC
+                )
                 if device.next_flush_time
                 else None
             ),
@@ -697,7 +753,9 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             translation_key="next_water_change_time",
             device_class=SensorDeviceClass.TIMESTAMP,
             value=lambda device: (
-                datetime.strptime(device.next_water_change_time, "%Y/%m/%d %H:%M")
+                datetime.strptime(
+                    device.next_water_change_time, "%Y/%m/%d %H:%M"
+                ).replace(tzinfo=UTC)
                 if device.next_water_change_time
                 else None
             ),
@@ -798,7 +856,7 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             device_class=SensorDeviceClass.DURATION,
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfTime.SECONDS,
-            value=lambda pet: pet.last_duration_usage or None,
+            value=lambda pet: pet.last_duration_usage,
             restore_state=True,
         ),
         PetKitSensorDesc(
@@ -839,6 +897,42 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             translation_key="pet_last_defecation_date",
             entity_picture=lambda pet: pet.avatar,
             value=lambda pet: format_pet_date(pet.last_defecation),
+            restore_state=True,
+        ),
+        PetKitSensorDesc(
+            key="Pet last meal date",
+            translation_key="pet_last_meal_date",
+            entity_picture=lambda pet: pet.avatar,
+            value=lambda pet: (
+                datetime.fromtimestamp(pet.last_meal_time)
+                if pet.last_meal_time is not None and pet.last_meal_time != 0
+                else "Unknown"
+            ),
+            restore_state=True,
+        ),
+        PetKitSensorDesc(
+            key="Pet last meal duration",
+            translation_key="pet_last_meal_duration",
+            entity_picture=lambda pet: pet.avatar,
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.MEASUREMENT,
+            native_unit_of_measurement=UnitOfTime.SECONDS,
+            value=lambda pet: pet.last_meal_duration or None,
+            restore_state=True,
+        ),
+        PetKitSensorDesc(
+            key="Pet last feeder used",
+            translation_key="pet_last_feeder_used",
+            entity_picture=lambda pet: pet.avatar,
+            value=lambda pet: pet.last_feeder_used,
+            restore_state=True,
+        ),
+        PetKitSensorDesc(
+            key="Pet meals today",
+            translation_key="pet_meals_today",
+            entity_picture=lambda pet: pet.avatar,
+            state_class=SensorStateClass.TOTAL,
+            value=lambda pet: pet.meals_today,
             restore_state=True,
         ),
     ],
@@ -951,6 +1045,9 @@ class PetkitSensor(PetkitEntity, RestoreSensor):
 
     entity_description: PetKitSensorDesc
     _restored_native_value: Any = None
+    # The drink event list can outgrow the recorder attribute size limit, and
+    # every event is already kept by the device: don't store it in the database.
+    _unrecorded_attributes = frozenset({"events"})
 
     def __init__(
         self,
@@ -1194,13 +1291,13 @@ class PetkitMqttStatusSensor(SensorEntity):
         self._listener: PetkitIotMqttListener = mqtt_listener
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_mqtt_status"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, f"{entry.entry_id}_mqtt")},
-            "name": "Petkit MQTT",
-            "manufacturer": "Petkit",
-            "model": "IoT MQTT Listener",
-            "entry_type": "service",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, f"{entry.entry_id}_mqtt")},
+            name="Petkit MQTT",
+            manufacturer="Petkit",
+            model="IoT MQTT Listener",
+            entry_type=DeviceEntryType.SERVICE,
+        )
 
     @property
     def native_value(self) -> str:

@@ -63,6 +63,13 @@
           "on": "mdi:gauge-empty"
         }
       },
+      "heater_installed": {
+        "default": "mdi:water-boiler-off",
+        "state": {
+          "off": "mdi:water-boiler-off",
+          "on": "mdi:water-boiler"
+        }
+      },
       "lack_warning": {
         "default": "mdi:water-outline",
         "state": {
@@ -138,6 +145,13 @@
         "state": {
           "off": "mdi:power-off",
           "on": "mdi:power"
+        }
+      },
+      "recirculation_tray_low": {
+        "default": "mdi:water-outline",
+        "state": {
+          "off": "mdi:water-check",
+          "on": "mdi:water-alert"
         }
       },
       "replace_filter": {
@@ -238,10 +252,16 @@
       "dish_before": {
         "default": "mdi:camera"
       },
+      "last_drink_event": {
+        "default": "mdi:camera"
+      },
       "last_eat_event": {
         "default": "mdi:camera"
       },
       "last_feed_event": {
+        "default": "mdi:camera"
+      },
+      "last_pet_detect_event": {
         "default": "mdi:camera"
       },
       "last_toileting_event": {
@@ -319,9 +339,10 @@
       "battery_level": {
         "default": "mdi:battery",
         "state": {
-          "low": "mdi:battery-low",
-          "normal": "mdi:battery-high",
-          "not_in_use": "mdi:battery-unknown"
+          "0": "mdi:battery-off-outline",
+          "100": "mdi:battery-high",
+          "25": "mdi:battery-low",
+          "75": "mdi:battery-medium"
         }
       },
       "battery_power": {
@@ -329,6 +350,15 @@
         "state": {
           "0": "mdi:battery-low",
           "1": "mdi:battery-high"
+        }
+      },
+      "clean_water_tank_state": {
+        "default": "mdi:water-outline",
+        "state": {
+          "empty": "mdi:water-remove",
+          "low": "mdi:water-alert",
+          "normal": "mdi:water-check",
+          "unknown": "mdi:water-off"
         }
       },
       "desiccant_left_days": {
@@ -383,6 +413,9 @@
       },
       "last_connection": {
         "default": "mdi:bluetooth"
+      },
+      "last_drink_pet": {
+        "default": "mdi:paw"
       },
       "last_eat_event": {
         "default": "mdi:calendar-star"
@@ -460,6 +493,14 @@
       "planned_dispensed_hopper_2": {
         "default": "mdi:food-drumstick"
       },
+      "power_type": {
+        "default": "mdi:power-plug-battery",
+        "state": {
+          "low_battery": "mdi:battery-alert",
+          "main_power": "mdi:power-plug",
+          "on_battery": "mdi:battery"
+        }
+      },
       "purification_n60_left_days": {
         "default": "mdi:air-filter"
       },
@@ -470,6 +511,9 @@
         "default": "mdi:hydraulic-oil-level"
       },
       "raw_distribution_data": {
+        "default": "mdi:format-list-bulleted-type"
+      },
+      "raw_drink_data": {
         "default": "mdi:format-list-bulleted-type"
       },
       "rssi": {
@@ -669,6 +713,20 @@
           "on": "mdi:bell-check"
         }
       },
+      "feeding_schedule": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "off": "mdi:calendar-remove",
+          "on": "mdi:calendar-clock"
+        }
+      },
+      "heater_switch": {
+        "default": "mdi:water-boiler-off",
+        "state": {
+          "off": "mdi:water-boiler-off",
+          "on": "mdi:water-boiler"
+        }
+      },
       "indicator_light": {
         "default": "mdi:led-outline",
         "state": {
@@ -757,6 +815,13 @@
         "state": {
           "off": "mdi:calendar-remove",
           "on": "mdi:calendar-multiple-check"
+        }
+      },
+      "pet_detection": {
+        "default": "mdi:cat",
+        "state": {
+          "off": "mdi:cat",
+          "on": "mdi:cat"
         }
       },
       "pet_eat_notif": {

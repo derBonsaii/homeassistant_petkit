@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import datetime
+import datetime as dt
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
@@ -100,15 +100,15 @@ IMAGE_MAPPING: dict[type[PetkitDevices], list[PetKitImageDesc]] = {
     WaterFountain: [
         *COMMON_ENTITIES,
         PetKitImageDesc(
-            key="Pet detected",
+            key="Last pet detect event",
             event_key="pet_detect",
-            translation_key="pet_detected",
+            translation_key="last_pet_detect_event",
             only_for_types=FOUNTAIN_WITH_CAMERA,
         ),
         PetKitImageDesc(
-            key="Drink",
+            key="Last drink event",
             event_key="drink_over",
-            translation_key="pet_detected",
+            translation_key="last_drink_event",
             only_for_types=FOUNTAIN_WITH_CAMERA,
         ),
     ],
@@ -155,6 +155,7 @@ class PetkitImage(PetkitEntity, ImageEntity):
         ImageEntity.__init__(self, coordinator.hass)
         self.coordinator = coordinator
         self.entity_description = entity_description
+        self._attr_translation_key = entity_description.translation_key
         self.config_entry = config_entry
         self.device = device
         self.media_list = []
@@ -204,7 +205,7 @@ class PetkitImage(PetkitEntity, ImageEntity):
         )
 
         image_path = latest_media_file.full_file_path
-        self._attr_image_last_updated = datetime.datetime.fromtimestamp(
+        self._attr_image_last_updated = dt.datetime.fromtimestamp(
             latest_media_file.timestamp
         )
         self._last_image_file = image_path
