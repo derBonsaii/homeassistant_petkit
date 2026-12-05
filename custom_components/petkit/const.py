@@ -40,6 +40,9 @@ NOTIFICATION_CAT_LITTER_ERROR = "litter_error"
 NOTIFICATION_CAT_FEEDER_FOOD_LOW = "feeder_food_low"
 NOTIFICATION_CAT_FEEDER_ERROR = "feeder_error"
 NOTIFICATION_CAT_FOUNTAIN_WATER_LOW = "fountain_water_low"
+NOTIFICATION_CAT_FOUNTAIN_CWT_LOW = "fountain_cwt_low"
+NOTIFICATION_CAT_FOUNTAIN_CWT_EMPTY = "fountain_cwt_empty"
+NOTIFICATION_CAT_FOUNTAIN_WT_FULL = "fountain_wt_full"
 NOTIFICATION_CAT_FOUNTAIN_FILTER = "fountain_filter"
 
 NOTIFICATION_CATEGORIES = [
@@ -50,6 +53,9 @@ NOTIFICATION_CATEGORIES = [
     NOTIFICATION_CAT_FEEDER_FOOD_LOW,
     NOTIFICATION_CAT_FEEDER_ERROR,
     NOTIFICATION_CAT_FOUNTAIN_WATER_LOW,
+    NOTIFICATION_CAT_FOUNTAIN_CWT_LOW,
+    NOTIFICATION_CAT_FOUNTAIN_CWT_EMPTY,
+    NOTIFICATION_CAT_FOUNTAIN_WT_FULL,
     NOTIFICATION_CAT_FOUNTAIN_FILTER,
 ]
 
@@ -70,6 +76,7 @@ DEFAULT_EVENTS = [
     "Pet_detect",
     "Drink_over",
 ]
+FOUNTAIN_MEDIA_EVENTS = ["Pet_detect", "Drink_over"]
 DEFAULT_DL_VIDEO = False
 DEFAULT_DL_IMAGE = True
 DEFAULT_SMART_POLLING = True
@@ -91,18 +98,14 @@ NO_ERROR = "No error"
 POWER_ONLINE_STATE = [1, 2]
 
 DEVICE_STATUS_MAP = {
-    0: "Offline",
-    1: "Online",
-    2: "On battery",
+    0: "offline",
+    1: "online_ac",
+    2: "online_battery",
 }
+DEVICE_STATUS_OPTIONS = ["offline", "online_ac", "online_battery", "unknown"]
 
-BATTERY_LEVEL_MAP = {
-    "0": "Low",
-    "1": "Normal",
-}
-
-# Text input regex
-INPUT_FEED_PATTERN = "^(0|[1-9][0-9]?|[1-3][0-9]{2}|400)$"
+POWER_MAP = {0: "main_power", 1: "on_battery", 2: "on_battery_low"}
+POWER_OPTIONS = ["main_power", "on_battery", "on_battery_low", "unknown"]
 
 # Select list mapping
 SURPLUS_FOOD_LEVEL_OPT = {0: "Disabled", 1: "Less", 2: "Moderate", 3: "Full"}
@@ -141,6 +144,14 @@ FOUNTAIN_WORKING_MODE_CTW3 = {
     1: "Standard",
     2: "Intermittent",
     3: "Battery",
+}
+
+# W5: Pause and the two modes, as on the app's home screen. Pause is
+# power_status 0; the mode is kept while paused.
+FOUNTAIN_WORKING_MODE_W5 = {
+    0: "Pause",
+    1: "Normal",
+    2: "Smart",
 }
 
 FOUNTAIN_WORKING_MODE_W7H = {

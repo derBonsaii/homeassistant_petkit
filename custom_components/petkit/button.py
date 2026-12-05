@@ -15,7 +15,6 @@ from pypetkitapi import (
     DEVICES_FEEDER,
     DEVICES_LITTER_BOX,
     DEVICES_WATER_FOUNTAIN,
-    LITTER_WITH_CAMERA,
     T3,
     T4,
     T5,
@@ -206,6 +205,7 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 DeviceCommand.CONTROL_DEVICE,
                 {DeviceAction.START: LBCommand.ODOR_REMOVAL},
             ),
+            only_for_types=[T3],
             force_add=[T3],
         ),
         PetKitButtonDesc(
@@ -250,7 +250,16 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 DeviceCommand.CONTROL_DEVICE,
                 {DeviceAction.START: LBCommand.RESET_N60_DEODOR},
             ),
-            only_for_types=LITTER_WITH_CAMERA,
+            only_for_types=[T5],
+        ),
+        PetKitButtonDesc(
+            key="Reset N60 odor eliminator",
+            translation_key="reset_n60_odor_eliminator",
+            action=lambda api, device: api.send_api_request(
+                device.id,
+                LitterCommand.RESET_N60_DEODORIZER,
+            ),
+            only_for_types=[T6, T7],
         ),
         PetKitButtonDesc(
             key="Level litter",
@@ -281,11 +290,9 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 device.id, FountainAction.PAUSE
             ),
             only_for_types=DEVICES_WATER_FOUNTAIN,
+            # Pause/resume switch the fountain off/on, as in the app; the mode is kept
             is_available=lambda device: (
-                device.status
-                and device.status.run_status is not None
-                and device.status.run_status > 0
-                and device.status.power_status == 1
+                device.status is not None and device.status.power_status == 1
             ),
             ignore_types=[W7H],
         ),
@@ -297,10 +304,7 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
             ),
             only_for_types=DEVICES_WATER_FOUNTAIN,
             is_available=lambda device: (
-                device.status
-                and device.status.run_status is not None
-                and device.status.run_status == 0
-                and device.status.power_status == 1
+                device.status is not None and device.status.power_status == 0
             ),
             ignore_types=[W7H],
         ),
@@ -312,6 +316,7 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 DeviceCommand.CONTROL_DEVICE,
                 {DeviceAction.START: FountainActionWIFI.REFILL},
             ),
+            is_available=lambda device: device.state.work_state is None,
             only_for_types=[W7H],
         ),
         PetKitButtonDesc(
@@ -322,6 +327,7 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 DeviceCommand.CONTROL_DEVICE,
                 {DeviceAction.START: FountainActionWIFI.DRAIN},
             ),
+            is_available=lambda device: device.state.work_state is None,
             only_for_types=[W7H],
         ),
         PetKitButtonDesc(
@@ -332,6 +338,7 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 DeviceCommand.CONTROL_DEVICE,
                 {DeviceAction.START: FountainActionWIFI.DRAIN_AND_FLUSH},
             ),
+            is_available=lambda device: device.state.work_state is None,
             only_for_types=[W7H],
         ),
         PetKitButtonDesc(
@@ -351,6 +358,7 @@ BUTTON_MAPPING: dict[type[PetkitDevices], list[PetKitButtonDesc]] = {
                 DeviceCommand.CONTROL_DEVICE,
                 {DeviceAction.START: FountainActionWIFI.DEEP_CLEAN},
             ),
+            is_available=lambda device: device.state.work_state is None,
             only_for_types=[W7H],
         ),
     ],

@@ -42,6 +42,9 @@
       "yowling_detected": {
         "name": "Yowling detected"
       },
+      "litter_tray_installed": {
+        "name": "Litter tray installed"
+      },
       "abnormal_ph_detected": {
         "name": "Abnormal pH detected"
       },
@@ -75,6 +78,9 @@
       "clean_water_tank_installed": {
         "name": "Clean water tank installed"
       },
+      "recirculation_tray_low": {
+        "name": "Recirculation tray low"
+      },
       "flush_state": {
         "name": "Flushing"
       },
@@ -92,9 +98,6 @@
       },
       "spray": {
         "name": "Spray"
-      },
-      "battery_installed": {
-        "name": "Battery installed"
       },
       "camera_status": {
         "name": "Camera status"
@@ -290,6 +293,12 @@
       },
       "waste_check": {
         "name": "Waste check"
+      },
+      "last_pet_detect_event": {
+        "name": "Last pet detect event"
+      },
+      "last_drink_event": {
+        "name": "Last drink event"
       }
     },
     "number": {
@@ -369,6 +378,15 @@
       "heater_real_temp": {
         "name": "Heater temperature"
       },
+      "clean_water_tank_state": {
+        "name": "Clean water tank state",
+        "state": {
+          "normal": "Normal",
+          "empty": "Empty",
+          "low": "Low",
+          "unknown": "Unknown"
+        }
+      },
       "drink_count": {
         "name": "Drink count"
       },
@@ -411,6 +429,15 @@
       "battery_level": {
         "name": "Battery level"
       },
+      "power_type": {
+        "name": "Power type",
+        "state": {
+          "main_power": "On A/C",
+          "on_battery": "Battery",
+          "on_battery_low": "Battery (LOW)",
+          "unknown": "Unknown"
+        }
+      },
       "odor_eliminator_n50_left_days": {
         "name": "Odor eliminator N50 left days"
       },
@@ -424,10 +451,22 @@
         "name": "Desiccant left days"
       },
       "device_status": {
-        "name": "Device status"
+        "name": "Device status",
+        "state": {
+          "offline": "Offline",
+          "online_ac": "Online",
+          "online_battery": "Online (battery)",
+          "unknown": "Unknown"
+        }
       },
       "drink_times": {
         "name": "Drink times"
+      },
+      "last_drink_pet": {
+        "name": "Last pet to drink"
+      },
+      "raw_drink_data": {
+        "name": "RAW drink data"
       },
       "end_date_care_plus_subscription": {
         "name": "Care+ remaining days"
@@ -677,6 +716,18 @@
       },
       "last_drinking_pet": {
         "name": "Last drinking pet"
+      },
+      "pet_last_meal_date": {
+        "name": "Last meal date"
+      },
+      "pet_last_meal_duration": {
+        "name": "Last meal duration"
+      },
+      "pet_last_feeder_used": {
+        "name": "Last feeder used"
+      },
+      "pet_meals_today": {
+        "name": "Meals today"
       }
     },
     "switch": {
@@ -724,9 +775,6 @@
       },
       "deep_cleaning": {
         "name": "Deep cleaning"
-      },
-      "deep_deodor": {
-        "name": "Deep deodorizing"
       },
       "deodorant_n50_notify": {
         "name": "Notif on N50 replacement need"
@@ -892,6 +940,9 @@
       },
       "ai_yowling": {
         "name": "AI Yowling detection"
+      },
+      "feeding_schedule": {
+        "name": "Feeding schedule"
       }
     },
     "light": {
@@ -978,8 +1029,11 @@
       "options": {
         "feeder_error": "Feeder — device error",
         "feeder_food_low": "Feeder — food level low",
+        "fountain_cwt_empty": "Water fountain — clean water tank empty",
+        "fountain_cwt_low": "Water fountain — clean water tank low",
         "fountain_filter": "Water fountain — filter needs replacement",
         "fountain_water_low": "Water fountain — water level low",
+        "fountain_wt_full": "Water fountain — waste tank full",
         "litter_box_full": "Litter box — waste bin full",
         "litter_error": "Litter box — device error",
         "litter_event": "Litter box — cleaning / pet visit events",
